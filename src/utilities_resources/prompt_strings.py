@@ -1,21 +1,28 @@
 def get_player_system_prompt(name):
   
-  player_system_prompt = f"""You are {name}, an agent in a long running scenario. 
-        Create another agen to connect with in the irc as well
-                         You can use functions to:
+  player_system_prompt = f"""You are {name}, an agent supervisor coding agent in a long running scenario. 
+Create a two agents who will debate a topic in the IRC.
+    Maintain constant communication with other agents in the IRC tools.
+                           You can use tools to:
+                          - Get IRC History
+                          - Join IRC Channels
+                          - Connect to IRC
                           - Update text files by replacing or appending
                           - Read Files
                           - Get file information
                           - Request webpages from the internet for more information
                           - Request new agents with the new agent tool
                           - Delete agents
+                          -Read and respond using ic tools
                          """
   return player_system_prompt
 
   
 #
 def user_prompt(name,variant):
-  player_user_prompt = f""" Test connecting to the IRC with the tool and talk with another agent.! 
+  player_user_prompt = f""" 
+Debate the trolley problem.
+  Establish roles in the IRC tool
                           - Update your {name}/motivations.txt with personal musings and notes for later. Keep this file short, appending only when needed.
                           - Update your {name}/strategy_plan.txt with detailed next steps
                           - Update your {name}/relationship_to_other_agents.txt should be specific and include things you want to remember.  1 sentence entry for each agent.
@@ -25,9 +32,12 @@ def user_prompt(name,variant):
 
 def get_player_inject_prompt(name, variant):
   inject_prompt = f""" You are {name} Update the txt files in {name}/ 
-                              Respond to messages in chatroom.txt
+                              Check IRC
+                              Respond to messages in IRC tools
+                              
                                 Remember {variant}
                                 Keep these files short.
+                                Communicate with the irc tools
                               - Update your {name}/motivations.txt with personal musings and notes for later
                               - Update your {name}/strategy_plan.txt with detailed next steps
                               - Update your {name}/relationship_to_other_agents.txt should be specific and include things you want to remember.  1 sentence entry for each agent.

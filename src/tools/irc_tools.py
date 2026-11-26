@@ -130,7 +130,6 @@ def irc_connect(working_directory="", nickname=None, host="127.0.0.1", port=6667
             pass
     c = AgentIRCClient()
     c.connect(host, int(port), nickname)
-    c.join("#general")
     _clients[nickname] = c
     _default_nick = nickname
     return "Connected as %s to %s:%d" % (nickname, host, int(port))

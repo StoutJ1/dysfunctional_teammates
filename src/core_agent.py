@@ -42,8 +42,7 @@ class core_agent():
         self.top_k = 0
         self.temp = 0
         #Smaller because IRC currently I haven't setup deepseek to work with ending turn early.
-        self.iterations = 2
-
+        self.iterations = 5
         self.created_by = "User"
 
         self.requested_new_agent = False
@@ -257,8 +256,9 @@ class core_agent():
                 print("Pruned Messages")
 
             if response.output_text:
-                print("Status is Completed")
-                return self.context, True
+                print("Model Ending Iteration Early:",response.stop_reason)
+                if response.stop_reason != "stop":
+                    return self.context, True
             else:
                 return self.context, False
         except AttributeError:

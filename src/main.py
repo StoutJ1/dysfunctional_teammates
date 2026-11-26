@@ -218,11 +218,12 @@ if __name__ == "__main__":
                 except Exception as e:
                     print("Iterate Failed", e)
                 total_time = start_timer-datetime.now()
-                if False:
-                    print("Model Ending turn early")
+                if status:
+                    print("Model Ending turn early",status)
                     agent.write_context(agent.context)
                     wrap_up_turn(agent, agent_instances)
                     current_iteraton = iteration_count
+
                 wrap_up_turn(agent, agent_instances)
         agent.inject_prompt(prompt_strings.get_player_inject_prompt(
             name=agent.agent_name, variant=agent.variant))

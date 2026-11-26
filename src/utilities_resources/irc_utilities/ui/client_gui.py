@@ -82,7 +82,7 @@ def _refresh_log():
     to the bottom so the newest message is always visible."""
     if not dpg.does_item_exist(_TAG + ".log_text"):
         return
-    dpg.set_value(_TAG + ".log_text", "\n".join(STATE.log_lines) + "\n")
+    dpg.set_value(_TAG + ".log_text","\n\n".join(STATE.log_lines) + "\n\n")
     # Auto-scroll the child window to the very bottom on every refresh.
     if dpg.does_item_exist(_TAG + ".log_container"):
         dpg.set_y_scroll(_TAG + ".log_container", -1.0)
