@@ -256,10 +256,14 @@ class core_agent():
                 print("Pruned Messages")
 
             if response.output_text:
-                print("Model Ending Iteration Early:",response.stop_reason)
-                if response.stop_reason != "stop":
-                    return self.context, True
+                print("Model Stop Reason",response.stop_reason)
+                if response.stop_reason == "tool_calls":
+                    print("Continuing Iteration")
+                    return self.context, False
+                #If it reaches here then there is output text and the stop reason is not tools.
+                return self.context, True
             else:
+                #If its not stopping, return false for complete. 
                 return self.context, False
         except AttributeError:
             print("Failed to add items to context")
