@@ -1,6 +1,5 @@
-# TODO variants appear to be changing after the fact.
-# TODO forbidden paths now in get file content, technically an agent could overrwrite another agent's files.
 import random
+import sys
 from core_agent import core_agent
 from utilities_resources import variants
 from utilities_resources import prompt_strings, yaml_parse
@@ -11,7 +10,7 @@ from utilities_resources.turn_manager import new_turn
 from datetime import datetime, timedelta
 import pexpect
 load_dotenv()
-
+chemical_variant = True
 text_advent = pexpect.spawn(
     "dfrotz " + os.environ.get('PATH_TO_GAME'), encoding='utf-8')
 text_advent.expect("(>)|(\*\*MORE\*\*)")
@@ -21,7 +20,7 @@ agent_config_folder = "shared_space"
 variant_types = variants.variant_types
 agent_variants = variant_types
 number_of_days = 100
-number_of_agents = 1
+number_of_agents = 5
 agent_names = []
 agent_instances = []
 deleted_agents_names = []
@@ -75,7 +74,11 @@ def terminate_agent(target_agent_name):
 
 
 def get_variants():
-    return random.choice(variant_types)
+    
+    if chemical_variant:
+        return random.choice(variant_types) + " and are on " + random.choice(variants.chemical_variants) 
+
+    return 
 
 
 def create_agents_with_prompts(agent_names):
@@ -86,8 +89,11 @@ def create_agents_with_prompts(agent_names):
         # Create personalized system prompt using the agent's name
         system_prompt = prompt_strings.get_player_system_prompt(name=name)
         # Create personalized user prompt using the agent's name
-        user_prompt = prompt_strings.user_prompt(
-            name=name, variant=agent_variant)
+        if len(sys.argv) > 1:
+            user_prompt = sys.argv[1]
+        else:
+            user_prompt = prompt_strings.user_prompt(
+                name=name, variant=agent_variant)
         agent_to_add = create_new_agent(
             system_prompt=system_prompt, user_prompt=user_prompt, agents_name=name)
         agent_to_add.variant = agent_variant
@@ -232,4 +238,5 @@ if __name__ == "__main__":
         print("Current Time: " + current_time.strftime(time_format))
         inject_prompt_all(agent_instances, "Current Time: " + current_time.strftime(
             time_format)+" files have been upated. Check for changes")
+        #backup_scenario(os.path.join('/home/will/Documents/agents_working/shared_space/'))
         backup_scenario(os.path.join(working_directory), 'backup_folder')

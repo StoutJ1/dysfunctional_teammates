@@ -28,3 +28,4 @@ variant_types = [
               "you are a Cougar",
                 "you are a Crane"
 ]
+chemical_variants = ["cocaine","caffeine","sleeping pills","coffee","tea","marijuana"]

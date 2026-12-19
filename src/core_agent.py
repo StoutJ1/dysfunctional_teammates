@@ -5,7 +5,7 @@ import json
 import pickle
 import pexpect
 import time
-from tools import agent_request, get_files_info, get_file_content, request_tool, write_file, run_python_file, chatroom_managent,irc_tools
+from tools import agent_request, get_files_info, get_file_content, request_tool, write_file, run_python_file,irc_tools, get_attention
 import swarm_handler
 from utilities_resources import prompt_strings
 
@@ -33,7 +33,7 @@ class core_agent():
         self.context_path = os.environ.get("AGENT_CONTEXT_PATH")
         self.client = OpenAI(base_url=self.base_url,
                              api_key=f"{self.api_key_openai}")
-        self.max_context_messages = 500
+        self.max_context_messages = 250
         self.deleted_agents = []
         self.context = []
         self.context.append({"role": "system", "content": self.system_prompt})
@@ -41,8 +41,7 @@ class core_agent():
         self.top_p = 0
         self.top_k = 0
         self.temp = 0
-        #Smaller because IRC currently I haven't setup deepseek to work with ending turn early.
-        self.iterations = 5
+        self.iterations = 20
         self.created_by = "User"
 
         self.requested_new_agent = False
@@ -65,11 +64,12 @@ class core_agent():
             "request_delete_agent": "",
             "request_page": request_tool.request_page,
             "run_python_file": run_python_file.run_python_file,
-            "get_chatroom_content_tool": chatroom_managent.get_chatroom_content_tool,
-            "irc_connect":irc_tools.irc_connect,
-            "irc_send":irc_tools.irc_send,
-            "irc_history":irc_tools.irc_history,
-            "irc_join":irc_tools.irc_join,
+            "get_user_input":get_attention.get_user_input
+            #"get_chatroom_content_tool": chatroom_managent.get_chatroom_content_tool,
+         #   "irc_connect":irc_tools.irc_connect,
+          #  "irc_send":irc_tools.irc_send,
+           # "irc_history":irc_tools.irc_history,
+            #"irc_join":irc_tools.irc_join,
             #"request_agent_swarm": "",
             # "send_command_to_text_adventure":"",
 
@@ -179,7 +179,7 @@ class core_agent():
             # If max_context_messages is 1, we only keep the system prompt.
             self.context = [system_prompt]
         # This must be smaller than max context length.
-        number_to_summarize = 40
+        number_to_summarize = 30
 
         prefix = self.context[1:number_to_summarize]
         raw_text_prefix = "/n".join(self.get_text_from_context(prefix))
@@ -199,6 +199,10 @@ class core_agent():
         # Getting just the remaining context text
         print("Pruned context is:", self.pruned_context,
               "value is:", self.prune_context)
+        input()
+        for item in self.get_text_from_context(self.context):
+            print(item)
+        input()
         # This slice should pull starting from the number to summarize so summarizing six will slice [6:] until the end. (This shoudl be extend?)
         self.pruned_context.extend(self.context[number_to_summarize:])
         print("-"*100)
@@ -256,15 +260,11 @@ class core_agent():
                 print("Pruned Messages")
 
             if response.output_text:
-                print("Model Stop Reason",response.stop_reason)
-                if response.stop_reason == "tool_calls":
-                    print("Continuing Iteration")
+                print("Model Ending Iteration Early:",response.stop_reason)
+                if response.stop_reason != "stop":
                     return self.context, False
-                #If it reaches here then there is output text and the stop reason is not tools.
-                return self.context, True
             else:
-                #If its not stopping, return false for complete. 
-                return self.context, False
+                return self.context, True
         except AttributeError:
             print("Failed to add items to context")
 
@@ -280,6 +280,7 @@ class core_agent():
         function_declarations = [get_file_content.get_file_content_schema(),
                                  get_files_info.get_files_info_schema(),
                                  write_file.get_write_file_schema(),
+
                                  # voting_tool.get_available_topics_schema(),
                                  # voting_tool.get_consensus_schema(),
                                  # voting_tool.get_create_topic_schema(),
@@ -289,11 +290,12 @@ class core_agent():
                                  agent_request.get_remove_agent_request_schema(),
                                  request_tool.get_request_page_tool_schema(),
                                  run_python_file.get_run_python_file_schema(),
-                                 chatroom_managent.get_chatroom_content_schema(),
-                                 irc_tools.irc_connect_schema(),
-                                 irc_tools.irc_send_schema(),
-                                 irc_tools.irc_history_schema(),
-                                 irc_tools.irc_join_schema(),
+                                 get_attention.get_user_input_tool_schema(),
+                                 #chatroom_managent.get_chatroom_content_schema(),
+                                # irc_tools.irc_connect_schema(),
+                               #  irc_tools.irc_send_schema(),
+                               #  irc_tools.irc_history_schema(),
+                               #  irc_tools.irc_join_schema(),
                                  # agent_request_swarm.get_agent_request_swarm(),
                                  #         text_advent.get_text_advent_type_schema(),
                                  ]
